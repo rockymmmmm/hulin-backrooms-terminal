@@ -108,12 +108,24 @@ function fieldHtml(title,text,arrivedFor){
   }).join('');
   return '<section class="panel"><h3>'+title+'</h3>'+lines+'</section>';
 }
-function ioHtml(title,text){
+
+const GLOBAL_EVENTS=[
+ '在「一塊雜訊」事件中選擇「走進去」，有可能進入 Level 35「第零天」。',
+ '在「披著毯子的角落」事件中選擇「掀開毯子，鑽進去」，有可能進入 Level 92「長不大的孩子」。',
+ '在「汽水的廣告」事件中選擇「把手按在海報上」，有可能進入 Level 69「希爾伯特旅館」。',
+ '在「不該在這裡的木門」事件中選擇「打開門，走進去」，有可能進入 Level 627「神的胃」。',
+ '在「發光的樓梯」事件中選擇「爬上去」，有可能進入 Level 499「無盡的保齡球館」（可能前往失敗並損失理智）。',
+ '在「藍色的門」事件中選擇「推開門走進去」，後續敏捷判定無論成功或失敗，皆會進入 Level 499「無盡的保齡球館」。',
+ '在「透明的門」事件中，有可能進入 Level 159「峇里島轉機」。',
+ '任意事件結束後，有可能抵達 Level LX「盡力彌補」。'
+];
+function globalLines(nav){return '<p class="line" style="color:var(--muted);border-top:1px solid var(--border);padding-top:10px;margin-top:10px">全域事件（可能在多個樓層出現）</p>'+GLOBAL_EVENTS.map(l=>{let btns='';if(nav){const seen=new Set();btns=refs.filter(r=>l.includes(r.text)&&!seen.has(r.id)&&seen.add(r.id)).map(r=>'<button class="arrived" onclick="arrive(\''+r.id+'\')">已抵達 '+esc(byId[r.id].code+' '+byId[r.id].name)+'</button>').join(' ');}return '<div class="line">'+linkify(l)+(btns?'<div style="margin-top:8px">'+btns+'</div>':'')+'</div>';}).join('');}
+function ioHtml(title,text,extra){
   const lines=(text||'').split('\n').filter(l=>l.trim());
   return '<section class="panel"><h3>'+title+'</h3><label class="flabel">搜尋本層'+title+'</label>'
    +'<input class="fsearch" placeholder="輸入事件、選項或樓層" oninput="filterIO(this,\''+title+'\')">'
    +'<p class="count" style="color:var(--muted);font-size:14px"></p>'
-   +(lines.length?lines.map(l=>'<p class="line">'+linkify(l)+'</p>').join(''):'<p>尚無紀錄。</p>')+'</section>';
+   +(lines.length?lines.map(l=>'<p class="line">'+linkify(l)+'</p>').join(''):'<p>尚無紀錄。</p>')+(extra||'')+'</section>';
 }
 function filterIO(inp,title){
   const q=inp.value.trim();let n=0;
@@ -132,7 +144,7 @@ function renderFloor(id){
   let left=fieldHtml('基本介紹',f.intro);
   left+=opts.showEvents?fieldHtml('重大或危險事件',f.events)||'<section class="panel"><h3>重大或危險事件</h3><p>尚無紀錄。</p></section>':hidden('重大或危險事件');
   left+=opts.showEvents?fieldHtml('特殊特色',f.features)||'<section class="panel"><h3>特殊特色</h3><p>尚無紀錄。</p></section>':hidden('特殊特色');
-  let right=opts.showIO?ioHtml('入口',f.entrances)+ioHtml('出口',f.exits):hidden('入口')+hidden('出口');
+  let right=opts.showIO?ioHtml('入口',f.entrances)+ioHtml('出口',f.exits,globalLines()):hidden('入口')+hidden('出口');
   h+='<div class="cols floorcols"><div>'+left+'</div><div>'+right+'</div></div>';
   document.getElementById('app').innerHTML=h; window.scrollTo(0,0);
 }
@@ -158,7 +170,7 @@ function renderNavigator(){
   else{
     left=((opts.showIO||navShow.exits)?'<section class="panel"><h3>出口 <button class="btn" style="height:36px;line-height:36px;font-size:14px;vertical-align:middle" onclick="document.getElementById(\'navIntro\').scrollIntoView({behavior:\'smooth\'})">樓層基本介紹／事件</button></h3><label class="flabel">搜尋本層出口</label>'
       +'<input class="fsearch" placeholder="輸入事件、選項或樓層" oninput="filterLines(this)">'
-      +'<p style="color:var(--muted);font-size:14px">在遊戲中確認抵達後，再按對應按鈕。</p>'+(exits||'<p>尚無紀錄。</p>')+'</section>':navHidden('出口','exits'))
+      +'<p style="color:var(--muted);font-size:14px">在遊戲中確認抵達後，再按對應按鈕。</p>'+(exits||'<p>尚無紀錄。</p>')+globalLines(true)+'</section>':navHidden('出口','exits'))
       +'<div id="navIntro">'+fieldHtml('基本介紹',cur.intro)+'</div>'
       +((opts.showEvents||navShow.events)?fieldHtml('重大或危險事件',cur.events)||'<section class="panel"><h3>重大或危險事件</h3><p>尚無紀錄。</p></section>':navHidden('重大或危險事件','events'))
       +((opts.showEvents||navShow.features)?fieldHtml('特殊特色',cur.features)||'<section class="panel"><h3>特殊特色</h3><p>尚無紀錄。</p></section>':navHidden('特殊特色','features'));
