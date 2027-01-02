@@ -216,7 +216,7 @@ qEl.addEventListener('keydown',e=>{
   if(e.key==='Enter'){const q=qEl.value.trim().toLowerCase();const f=findFloor(q)||FLOORS.find(f=>f.code.toLowerCase().includes(q)||f.name.includes(q));if(f){go('#/floor/'+f.id);drop.style.display='none';}}
 });
 document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();qEl.focus();}});
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',()=>{route();if(window.gtag)gtag('event','page_view',{page_path:location.pathname+location.hash,page_title:document.title});});
 route();
 </script>
 </body>
